@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse commits that contain secrets or private information. See scripts/check_diff.py.
+root=$(git rev-parse --show-toplevel) || exit 1
+for py in python3 python py; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)" >/dev/null 2>&1; then
+    exec "$py" -I "$root/scripts/check_diff.py"
+  fi
+done
+echo "pre-commit: Python 3 not found, cannot check the diff; commit refused." >&2
+exit 1
